@@ -49,6 +49,8 @@ class PasswordController extends ActionController
             throw new \InvalidArgumentException('password setting is required.', 1747826469);
         }
         $enteredPassword = $password;
+        // only allow redirects within the current site
+        $referer = GeneralUtility::sanitizeLocalUrl($referer ?? '', $this->request);
 
         /** @var FrontendUserAuthentication $frontendUserAuthentication */
         $frontendUserAuthentication = $this->request->getAttribute('frontend.user');
@@ -80,7 +82,7 @@ class PasswordController extends ActionController
             // so if the redirect page is a protected page, you can
             // @todo: maybe we need to do the storeInSession in an earlier phase.
             $frontendUserAuthentication->fetchGroupData($this->request);
-            if ($referer !== null && $referer !== '') {
+            if ($referer !== '') {
                 return new RedirectResponse($referer);
             }
             $contentObjectRenderer = $this->request->getAttribute('currentContentObject');
